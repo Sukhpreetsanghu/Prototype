@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tadka & Wok · Menu</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+tailwind.config = { theme: { extend: {
+  colors: { pine:'#12342b', pine2:'#1c4a3d', cream:'#f6efe0', paper:'#fffaf0', turmeric:'#e3a41f', chili:'#a8321f', ink:'#1f2a25' },
+  fontFamily: { display:['"Young Serif"','Georgia','serif'], sans:['Figtree','system-ui','sans-serif'] }
+}}}
+</script>
+<style>
+  html { scroll-behavior: smooth; scroll-padding-top: 168px; }
+  body { background:#f6efe0; color:#1f2a25; }
+  .no-scrollbar::-webkit-scrollbar { display:none } .no-scrollbar { scrollbar-width:none }
+  .sheet { transition: transform .3s ease; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto } .sheet, * { transition:none !important } }
+  :focus-visible { outline:2px solid #e3a41f; outline-offset:2px }
+</style>
+</head>
+<body class="font-sans antialiased pb-28">
+
+<header class="sticky top-0 z-30 bg-pine text-cream shadow-lg">
+  <div class="max-w-2xl mx-auto px-4 pt-4 pb-3">
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <h1 id="rName" class="font-display text-2xl leading-tight"></h1>
+        <p class="text-sm text-cream/75 mt-0.5">Authentic North Indian &amp; Chinese</p>
+      </div>
+      <span class="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-turmeric text-pine text-xs font-bold px-3 py-1.5">
+        <i data-lucide="leaf" class="w-3.5 h-3.5"></i> Multi-Cuisine
+      </span>
+    </div>
+    <div class="relative mt-3">
+      <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-pine/60"></i>
+      <input id="search" type="search" placeholder="Search dishes, e.g. paneer" aria-label="Search dishes"
+        class="w-full rounded-xl bg-paper text-ink placeholder:text-ink/50 pl-9 pr-3 py-2.5 text-sm">
+    </div>
+  </div>
+  <nav class="bg-pine2/60 border-t border-white/10">
+    <div id="pills" class="max-w-2xl mx-auto flex gap-2 overflow-x-auto no-scrollbar px-4 py-2.5"></div>
+  </nav>
+</header>
+
+<main class="max-w-2xl mx-auto px-4">
+  <div class="flex items-center justify-between py-4">
+    <p class="text-sm text-ink/70"><span id="count" class="font-semibold text-ink"></span> dishes</p>
+    <label class="flex items-center gap-2 cursor-pointer select-none">
+      <span class="text-sm font-semibold">Veg only</span>
+      <input id="vegToggle" type="checkbox" class="sr-only peer">
+      <span class="relative w-11 h-6 rounded-full bg-ink/25 peer-checked:bg-green-700 transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-turmeric
+        after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-5 after:h-5 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-5"></span>
+    </label>
+  </div>
+  <div id="menu"></div>
+  <p id="empty" class="hidden text-center py-16 text-ink/70">No dishes match. Try a different word or turn off Veg only.</p>
+</main>
+
+<footer class="mt-12 bg-pine text-cream">
+  <div class="max-w-2xl mx-auto px-4 py-8 space-y-4">
+    <button id="wifi" class="w-full flex items-center justify-between rounded-2xl border border-dashed border-turmeric/70 bg-white/5 px-4 py-3 text-left">
+      <span class="flex items-center gap-3">
+        <i data-lucide="wifi" class="w-5 h-5 text-turmeric"></i>
+        <span><span class="block text-xs text-cream/70">Free Wi-Fi</span><span id="wifiPw" class="font-semibold tracking-wide"></span></span>
+      </span>
+      <span id="wifiHint" class="text-xs text-turmeric font-semibold">Tap to copy</span>
+    </button>
+    <div class="grid grid-cols-2 gap-3">
+      <a id="ig" href="#" target="_blank" rel="noopener" class="flex items-center justify-center gap-2 rounded-xl bg-cream text-pine font-semibold py-3 text-sm"><i data-lucide="instagram" class="w-4 h-4"></i> Follow us</a>
+      <a id="gr" href="#" target="_blank" rel="noopener" class="flex items-center justify-center gap-2 rounded-xl bg-turmeric text-pine font-semibold py-3 text-sm"><i data-lucide="star" class="w-4 h-4"></i> Rate us on Google</a>
+    </div>
+    <p id="addr" class="text-center text-xs text-cream/60 pt-2"></p>
+    <p class="text-center text-[11px] text-cream/50">Prices in ₹, inclusive of taxes. Veg dishes are cooked in a separate section of the kitchen.</p>
+  </div>
+</footer>
+
+<!-- Order bar + sheet -->
+<div id="backdrop" class="hidden fixed inset-0 z-40 bg-black/50"></div>
+<section id="sheet" class="sheet fixed left-0 right-0 bottom-0 z-50 translate-y-full" aria-label="Table shortlist">
+  <div class="max-w-2xl mx-auto bg-paper rounded-t-3xl shadow-2xl p-5 max-h-[75vh] flex flex-col">
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="font-display text-xl">Table shortlist</h2>
+      <div class="flex items-center gap-3">
+        <button id="clear" class="text-sm text-chili font-semibold">Clear all</button>
+        <button id="closeSheet" aria-label="Close" class="p-1.5 rounded-full bg-ink/10"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+    </div>
+    <ul id="lines" class="overflow-y-auto divide-y divide-ink/10 flex-1"></ul>
+    <div class="pt-3 mt-2 border-t border-ink/15 flex items-center justify-between">
+      <span class="text-sm text-ink/70">Estimated bill<br><span class="text-[11px]">Show this to your waiter to order</span></span>
+      <span id="sheetTotal" class="font-display text-2xl"></span>
+    </div>
+  </div>
+</section>
+<button id="bar" class="hidden fixed z-40 left-3 right-3 bottom-3 max-w-2xl mx-auto bg-turmeric text-pine rounded-2xl shadow-xl px-5 py-3.5 items-center justify-between">
+  <span class="flex items-center gap-2 font-semibold"><i data-lucide="clipboard-list" class="w-5 h-5"></i><span id="barCount"></span></span>
+  <span class="flex items-center gap-2 font-bold"><span id="barTotal"></span><i data-lucide="chevron-up" class="w-4 h-4"></i></span>
+</button>
+
+<script>
+/* ---------- Edit these for each client ---------- */
+const CONFIG = {
+  name: 'Tadka & Wok', city: 'Ludhiana, Punjab',
+  wifi: 'tadka@2026', instagram: 'https://instagram.com/', google: 'https://g.page/'
+};
+const CATS = ['Starters','Chinese','Main Course','Breads & Rice','Beverages','Desserts'];
+// v: 1 = veg, 0 = non-veg. tag: 'Bestseller' | 'Chef’s Special'
+const MENU = [
+  {id:1,c:'Starters',n:'Paneer Tikka',d:'Charred cottage cheese with mint chutney and onion rings.',p:260,v:1,t:'Bestseller'},
+  {id:2,c:'Starters',n:'Hara Bhara Kebab',d:'Spinach and green pea patties, pan-seared until crisp.',p:210,v:1},
+  {id:3,c:'Starters',n:'Chicken Tandoori (Half)',d:'Clay-oven chicken marinated overnight in yogurt and spice.',p:340,v:0,t:'Bestseller'},
+  {id:4,c:'Starters',n:'Amritsari Fish Fry',d:'Ajwain-batter fish, fried golden with chaat masala.',p:380,v:0},
+  {id:5,c:'Chinese',n:'Veg Hakka Noodles',d:'Wok-tossed noodles with crunchy vegetables and soy.',p:170,v:1},
+  {id:6,c:'Chinese',n:'Chilli Paneer (Dry)',d:'Crisp paneer in a hot, tangy garlic-chilli glaze.',p:240,v:1,t:'Chef’s Special'},
+  {id:7,c:'Chinese',n:'Veg Manchurian Gravy',d:'Vegetable dumplings in a bold ginger-garlic sauce.',p:190,v:1},
+  {id:8,c:'Chinese',n:'Chicken Fried Rice',d:'Smoky wok rice with egg, chicken and spring onion.',p:220,v:0},
+  {id:9,c:'Main Course',n:'Dal Makhani',d:'Black lentils simmered overnight with butter and cream.',p:250,v:1,t:'Bestseller'},
+  {id:10,c:'Main Course',n:'Shahi Paneer',d:'Paneer in a silky cashew and tomato gravy.',p:290,v:1},
+  {id:11,c:'Main Course',n:'Kadhai Paneer',d:'Peppers and paneer in freshly ground kadhai masala.',p:280,v:1},
+  {id:12,c:'Main Course',n:'Butter Chicken',d:'Tandoori chicken in a rich, buttery tomato gravy.',p:420,v:0,t:'Chef’s Special'},
+  {id:13,c:'Main Course',n:'Mutton Rogan Josh',d:'Slow-cooked Kashmiri-style mutton, deep red and fragrant.',p:450,v:0},
+  {id:14,c:'Breads & Rice',n:'Butter Naan',d:'Soft tandoor-baked naan brushed with white butter.',p:60,v:1,t:'Bestseller'},
+  {id:15,c:'Breads & Rice',n:'Lachha Paratha',d:'Flaky, layered whole-wheat paratha from the tandoor.',p:55,v:1},
+  {id:16,c:'Breads & Rice',n:'Veg Biryani',d:'Basmati layered with vegetables, saffron and mint, with raita.',p:230,v:1},
+  {id:17,c:'Beverages',n:'Cold Coffee',d:'Thick, creamy and chilled, topped with a scoop of ice cream.',p:120,v:1,t:'Bestseller'},
+  {id:18,c:'Beverages',n:'Sweet Lassi',d:'Punjabi-style thick lassi with a layer of malai.',p:99,v:1},
+  {id:19,c:'Desserts',n:'Gulab Jamun (2 pcs)',d:'Warm khoya dumplings soaked in cardamom syrup.',p:90,v:1},
+  {id:20,c:'Desserts',n:'Brownie with Ice Cream',d:'Hot fudge brownie with vanilla ice cream.',p:180,v:1,t:'Chef’s Special'}
+];
+
+const $ = s => document.querySelector(s);
+const rupee = n => '₹' + n.toLocaleString('en-IN');
+const cart = {}; // id -> qty
+let q = '', vegOnly = false;
+
+const mark = v => v
+  ? '<span class="inline-flex w-[18px] h-[18px] border-2 border-green-700 rounded-[3px] items-center justify-center shrink-0" title="Vegetarian"><span class="w-2 h-2 rounded-full bg-green-700"></span></span>'
+  : '<span class="inline-flex w-[18px] h-[18px] border-2 border-chili rounded-[3px] items-center justify-center shrink-0" title="Non-vegetarian"><span style="border-left:4.5px solid transparent;border-right:4.5px solid transparent;border-bottom:8px solid #a8321f"></span></span>';
+
+function card(m) {
+  const qty = cart[m.id] || 0;
+  const tag = m.t ? `<span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-full ${m.t==='Bestseller'?'bg-turmeric/25 text-[#7a5200]':'bg-pine text-cream'}">${m.t}</span>` : '';
+  const btn = qty
+    ? `<div class="inline-flex items-center rounded-xl bg-pine text-cream">
+         <button data-dec="${m.id}" aria-label="Remove one ${m.n}" class="w-9 h-9 grid place-items-center text-lg">−</button>
+         <span class="w-6 text-center font-semibold text-sm">${qty}</span>
+         <button data-add="${m.id}" aria-label="Add one ${m.n}" class="w-9 h-9 grid place-items-center text-lg">+</button></div>`
+    : `<button data-add="${m.id}" class="rounded-xl border-2 border-pine text-pine font-bold text-sm px-5 h-9 hover:bg-pine hover:text-cream transition-colors">+ Add</button>`;
+  return `<article class="bg-paper rounded-2xl p-4 shadow-sm shadow-pine/10 flex gap-3">
+    <div class="pt-0.5">${mark(m.v)}</div>
+    <div class="flex-1 min-w-0">
+      <div class="flex items-start justify-between gap-2"><h3 class="font-semibold text-[17px] leading-snug">${m.n}</h3><span class="font-display text-lg whitespace-nowrap">${rupee(m.p)}</span></div>
+      <p class="text-sm text-ink/70 mt-0.5">${m.d}</p>
+      <div class="flex items-center justify-between mt-3 min-h-9">${tag || '<span></span>'}${btn}</div>
+    </div></article>`;
+}
+
+function renderMenu() {
+  const items = MENU.filter(m => (!vegOnly || m.v) && m.n.toLowerCase().includes(q));
+  let html = '';
+  CATS.forEach(c => {
+    const list = items.filter(m => m.c === c);
+    if (!list.length) return;
+    html += `<section id="cat-${CATS.indexOf(c)}" class="mb-8"><h2 class="font-display text-2xl mb-3">${c}</h2><div class="space-y-3">${list.map(card).join('')}</div></section>`;
+  });
+  $('#menu').innerHTML = html;
+  $('#count').textContent = items.length;
+  $('#empty').classList.toggle('hidden', items.length > 0);
+}
+
+function renderPills(active = -1) {
+  $('#pills').innerHTML = ['All', ...CATS].map((c, i) => {
+    const on = i - 1 === active;
+    return `<button data-pill="${i-1}" class="shrink-0 rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${on?'bg-turmeric text-pine':'bg-white/10 text-cream hover:bg-white/20'}">${c}</button>`;
+  }).join('');
+}
+
+function renderCart() {
+  const ids = Object.keys(cart).filter(k => cart[k] > 0);
+  const n = ids.reduce((s, k) => s + cart[k], 0);
+  const total = ids.reduce((s, k) => s + cart[k] * MENU.find(m => m.id == k).p, 0);
+  const bar = $('#bar');
+  bar.classList.toggle('hidden', n === 0); bar.classList.toggle('flex', n > 0);
+  $('#barCount').textContent = n + (n === 1 ? ' item' : ' items') + ' shortlisted';
+  $('#barTotal').textContent = rupee(total);
+  $('#sheetTotal').textContent = rupee(total);
+  $('#lines').innerHTML = ids.map(k => {
+    const m = MENU.find(x => x.id == k);
+    return `<li class="py-3 flex items-center gap-3">${mark(m.v)}
+      <span class="flex-1 text-sm font-semibold">${m.n}<br><span class="font-normal text-ink/60">${rupee(m.p)} each</span></span>
+      <div class="inline-flex items-center rounded-lg bg-pine text-cream">
+        <button data-dec="${m.id}" aria-label="Remove one ${m.n}" class="w-8 h-8">−</button><span class="w-6 text-center text-sm">${cart[k]}</span><button data-add="${m.id}" aria-label="Add one ${m.n}" class="w-8 h-8">+</button></div>
+      <span class="w-16 text-right font-semibold text-sm">${rupee(cart[k] * m.p)}</span></li>`;
+  }).join('');
+  if (n === 0) closeSheet();
+}
+
+function openSheet() { $('#sheet').classList.remove('translate-y-full'); $('#backdrop').classList.remove('hidden'); }
+function closeSheet() { $('#sheet').classList.add('translate-y-full'); $('#backdrop').classList.add('hidden'); }
+
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-add]'), d = e.target.closest('[data-dec]'), p = e.target.closest('[data-pill]');
+  if (a) { cart[a.dataset.add] = (cart[a.dataset.add] || 0) + 1; renderMenu(); renderCart(); lucide.createIcons(); }
+  else if (d) { cart[d.dataset.dec] = Math.max(0, (cart[d.dataset.dec] || 0) - 1); renderMenu(); renderCart(); lucide.createIcons(); }
+  else if (p) {
+    const i = +p.dataset.pill;
+    if (i < 0) window.scrollTo({ top: 0, behavior: 'smooth' });
+    else { q = ''; $('#search').value = ''; renderMenu(); const el = $('#cat-' + i); if (el) el.scrollIntoView({ behavior: 'smooth' }); }
+    renderPills(i);
+  }
+});
+$('#bar').onclick = openSheet;
+$('#backdrop').onclick = closeSheet;
+$('#closeSheet').onclick = closeSheet;
+$('#clear').onclick = () => { Object.keys(cart).forEach(k => delete cart[k]); renderMenu(); renderCart(); };
+$('#search').addEventListener('input', e => { q = e.target.value.trim().toLowerCase(); renderMenu(); });
+$('#vegToggle').addEventListener('change', e => { vegOnly = e.target.checked; renderMenu(); });
+$('#wifi').onclick = () => {
+  const done = () => { $('#wifiHint').textContent = 'Copied'; setTimeout(() => $('#wifiHint').textContent = 'Tap to copy', 1800); };
+  (navigator.clipboard ? navigator.clipboard.writeText(CONFIG.wifi) : Promise.reject()).then(done).catch(() => {});
+};
+
+// highlight pill of the section in view
+window.addEventListener('scroll', () => {
+  let cur = -1;
+  CATS.forEach((c, i) => { const el = $('#cat-' + i); if (el && el.getBoundingClientRect().top < 190) cur = i; });
+  if (window.scrollY < 40) cur = -1;
+  if (cur !== window._cur) { window._cur = cur; renderPills(cur); }
+}, { passive: true });
+
+document.title = CONFIG.name + ' · Menu';
+$('#rName').textContent = CONFIG.name;
+$('#wifiPw').textContent = CONFIG.wifi;
+$('#ig').href = CONFIG.instagram; $('#gr').href = CONFIG.google;
+$('#addr').textContent = CONFIG.name + ' · ' + CONFIG.city;
+renderPills(-1); renderMenu(); renderCart(); lucide.createIcons();
+</script>
+</body>
+</html>
